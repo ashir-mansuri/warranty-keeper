@@ -204,7 +204,7 @@ A **Warranty Keeper** folder appears in your Drive with `Warranty Keeper backup.
 - **Pausing:** Supabase pauses free projects after 7 days without activity. The morning reminder job (Part B) keeps it active. If it does pause, Supabase emails you; open the project and click **Restore**. Your data is kept.
 - **Forgot a password:** password reset emails don't work with the free email setup. On `setup.html`, use **Reset a family member's password** and run the SQL it makes in the SQL Editor.
 - **Remove someone from the home:** in Supabase, open **Table Editor → household_members** and delete their row. Then in the app, tap **New code**, so the old join code stops working.
-- **Updating the app later:** upload the new files, and in `sw.js` change `const VERSION = 'wk-v7'` to the next number. To update a function, open it in **Edge Functions**, paste the new code and deploy.
+- **Updating the app later:** upload the new files, and in `sw.js` change `const VERSION = 'wk-v6'` to the next number. To update a function, open it in **Edge Functions**, paste the new code and deploy.
 - **Leak check:** if you ever pasted the Supabase secret key or the private notification key anywhere public, delete that key in Supabase (**API Keys**) or make new notification keys (B1 to B3), and have everyone turn reminders off and on again.
 
 ## If something doesn't work
