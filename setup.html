@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Warranty Keeper setup helper</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<style>
+:root{--paper:#F5F6FA;--sheet:#fff;--ink:#232A5C;--ink-2:#555C86;--rule:#D8DBE9;--ok:#1D6F4D;--ok-bg:#E2F2E9;--bad:#AE3128;--bad-bg:#FBE5E2;--warn:#865600;--warn-bg:#FFF1D2;--font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--font)}
+.wrap{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:32px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 6px}
+p{margin:0 0 12px;color:var(--ink-2)}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px;margin:18px 0}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);font:700 15px var(--font);cursor:pointer}
+.btn.primary{background:var(--ink);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 4px}
+textarea,input{width:100%;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.checks{list-style:none;margin:10px 0 0;padding:0}
+.checks li{padding:10px 12px;border-radius:8px;margin:6px 0;background:var(--paper)}
+.checks li.ok{background:var(--ok-bg)}
+.checks li.bad{background:var(--bad-bg)}
+.checks li.warn{background:var(--warn-bg)}
+.checks b{display:block}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--paper);padding:1px 5px;border-radius:4px}
+.fine{font-size:14px}
+a{color:inherit;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Warranty Keeper setup helper</h1>
+  <p>Tools for setting up the online features. Use this page together with <b>SETUP-ONLINE.md</b>. Nothing you make here is sent anywhere; it only appears on this screen for you to copy.</p>
+
+  <section class="card" id="check">
+    <h2>Check my setup</h2>
+    <p>Run this after each part of the guide. It reads your <code>config.js</code> and tests what it can reach.</p>
+    <div class="actions"><button class="btn primary" type="button" id="runCheck">Check now</button><a class="btn" href="./">Open the app</a></div>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Notification keys (part B)</h2>
+    <p>Phone reminders need a pair of keys. Make them once and keep them. If you make new keys later, everyone has to turn reminders off and on again.</p>
+    <div class="actions"><button class="btn primary" type="button" id="makeKeys">Make notification keys</button></div>
+    <label for="pubKey">Public key: paste into config.js as <code>vapidPublicKey</code></label>
+    <textarea id="pubKey" readonly></textarea>
+    <div class="actions"><button class="btn" type="button" data-copy="pubKey">Copy public key</button></div>
+    <label for="privKey">Private key: paste into Supabase as the secret <code>VAPID_PRIVATE_KEY</code> (never put this in config.js)</label>
+    <textarea id="privKey" readonly style="min-height:110px"></textarea>
+    <div class="actions"><button class="btn" type="button" data-copy="privKey">Copy private key</button></div>
+  </section>
+
+  <section class="card">
+    <h2>Daily reminder job (part B)</h2>
+    <p>A password that only your Supabase project knows, and the SQL that runs the reminders every morning at 9:00 India time (3:30 UTC).</p>
+    <div class="actions"><button class="btn primary" type="button" id="makeCron">Make cron secret and SQL</button></div>
+    <label for="cronSecret">Cron secret: paste into Supabase as the secret <code>CRON_SECRET</code></label>
+    <input id="cronSecret" readonly>
+    <div class="actions"><button class="btn" type="button" data-copy="cronSecret">Copy cron secret</button></div>
+    <label for="cronSql">SQL: paste into Supabase &gt; SQL Editor &gt; New query &gt; Run</label>
+    <textarea id="cronSql" readonly style="min-height:200px"></textarea>
+    <div class="actions"><button class="btn" type="button" data-copy="cronSql">Copy SQL</button></div>
+    <p class="fine">Make the secret and the SQL at the same time, so they match. The SQL uses the Supabase address from your config.js.</p>
+  </section>
+
+  <section class="card">
+    <h2>Reset a family member's password</h2>
+    <p>Password reset emails don't work with Supabase's free email setup. Instead, make a new password here and run the SQL in Supabase.</p>
+    <label for="resetEmail">Their email</label><input id="resetEmail" type="email" style="font-family:var(--font)">
+    <label for="resetPass">New password (at least 8 characters)</label><input id="resetPass" type="text" style="font-family:var(--font)">
+    <div class="actions"><button class="btn primary" type="button" id="makeReset">Make SQL</button></div>
+    <textarea id="resetSql" readonly></textarea>
+    <div class="actions"><button class="btn" type="button" data-copy="resetSql">Copy SQL</button></div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const CFG = Object.assign({ supabaseUrl: '', supabaseKey: '', vapidPublicKey: '', googleClientId: '' }, window.WK_CONFIG || {});
+  Object.keys(CFG).forEach(k => { CFG[k] = String(CFG[k] || '').trim(); });
+  CFG.supabaseUrl = CFG.supabaseUrl.replace(/\/+$/, '');
+  const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const sqlText = s => "'" + String(s).replace(/'/g, "''") + "'";
+
+  document.addEventListener('click', async e => {
+    const id = e.target.dataset && e.target.dataset.copy;
+    if (!id) return;
+    const el = document.getElementById(id);
+    try { await navigator.clipboard.writeText(el.value); e.target.textContent = 'Copied'; }
+    catch (err) { el.select(); document.execCommand('copy'); e.target.textContent = 'Copied'; }
+    setTimeout(() => { e.target.textContent = e.target.textContent.replace('Copied', 'Copy again'); }, 1500);
+  });
+
+  $('#makeKeys').addEventListener('click', async () => {
+    const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const raw = await crypto.subtle.exportKey('raw', pair.publicKey);
+    const jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
+    $('#pubKey').value = b64url(raw);
+    $('#privKey').value = JSON.stringify({ kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, d: jwk.d });
+  });
+
+  $('#makeCron').addEventListener('click', () => {
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const secret = b64url(bytes);
+    $('#cronSecret').value = secret;
+    const url = CFG.supabaseUrl || 'https://YOUR-PROJECT.supabase.co';
+    $('#cronSql').value =
+`-- Warranty Keeper: run the reminders every morning (3:30 UTC = 9:00 India time).
+-- Running it again replaces the old job.
+select cron.schedule(
+  'warranty-keeper-daily',
+  '30 3 * * *',
+  $$
+  select net.http_post(
+    url := ${sqlText(url + '/functions/v1/send-reminders')},
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', ${sqlText(secret)}),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 20000
+  );
+  $$
+);`;
+  });
+
+  $('#makeReset').addEventListener('click', () => {
+    const email = $('#resetEmail').value.trim(), pass = $('#resetPass').value;
+    if (!/^\S+@\S+\.\S+$/.test(email) || pass.length < 8) { $('#resetSql').value = 'Enter their email and a new password of at least 8 characters.'; return; }
+    $('#resetSql').value =
+`-- Sets a new password for ${email}. Tell them the new password in person.
+update auth.users
+set encrypted_password = extensions.crypt(${sqlText(pass)}, extensions.gen_salt('bf'))
+where email = ${sqlText(email.toLowerCase())};`;
+  });
+
+  function add(list, state, title, detail) {
+    const li = document.createElement('li');
+    li.className = state;
+    li.innerHTML = `<b>${state === 'ok' ? '✓' : state === 'bad' ? '✗' : '!'} ${title}</b>${detail || ''}`;
+    list.appendChild(li);
+  }
+  async function probe(name) {
+    try {
+      const r = await fetch(`${CFG.supabaseUrl}/functions/v1/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.supabaseKey }, body: '{}' });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 404) return ['bad', 'not deployed yet'];
+      if (j && j.error) return ['ok', 'deployed and answering'];
+      if (j && (j.msg || j.message)) return ['bad', `answered "${j.msg || j.message}". Turn off "Verify JWT" for this function`];
+      return ['warn', `answered with status ${r.status}`];
+    } catch (e) {
+      return ['bad', 'not reachable. Either it is not deployed yet, or "Verify JWT" is still on for it'];
+    }
+  }
+
+  $('#runCheck').addEventListener('click', async () => {
+    const list = $('#checks');
+    list.innerHTML = '';
+    if (!window.WK_CONFIG) { add(list, 'bad', 'config.js was not found', ' Upload config.js next to index.html.'); return; }
+
+    // Part A
+    if (!CFG.supabaseUrl || !CFG.supabaseKey) {
+      add(list, 'warn', 'Part A not started', ' supabaseUrl and supabaseKey are empty in config.js. The app works offline only.');
+    } else {
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(CFG.supabaseUrl)) add(list, 'warn', 'Supabase address looks unusual', ` It should look like https://abcd.supabase.co. Yours: ${CFG.supabaseUrl}`);
+      if (!/^sb_publishable_/.test(CFG.supabaseKey) && !/^eyJ/.test(CFG.supabaseKey)) add(list, 'bad', 'supabaseKey looks wrong', ' Use the publishable key (starts with sb_publishable_). Never use the secret key here.');
+      if (/^sb_secret_/.test(CFG.supabaseKey)) add(list, 'bad', 'That is the SECRET key', ' Remove it from config.js right away, delete it in Supabase > API Keys, and use the publishable key instead.');
+      try {
+        const r = await fetch(`${CFG.supabaseUrl}/auth/v1/settings`, { headers: { apikey: CFG.supabaseKey } });
+        if (!r.ok) throw new Error(r.status);
+        const s = await r.json();
+        add(list, 'ok', 'Supabase is reachable');
+        if (s.disable_signup) add(list, 'bad', 'New sign-ups are turned off', ' In Supabase > Authentication > Sign In / Providers, allow new users to sign up.');
+        add(list, s.mailer_autoconfirm ? 'ok' : 'bad', s.mailer_autoconfirm ? '"Confirm email" is off' : '"Confirm email" is still on', s.mailer_autoconfirm ? '' : ' Turn it off in Supabase > Authentication > Sign In / Providers > Email (step A3).');
+      } catch (e) {
+        add(list, 'bad', 'Supabase is not reachable', ' Check supabaseUrl and supabaseKey in config.js, and that the project is not paused.');
+      }
+      try {
+        const r = await fetch(`${CFG.supabaseUrl}/rest/v1/households?select=id&limit=1`, { headers: { apikey: CFG.supabaseKey } });
+        const j = await r.json().catch(() => ({}));
+        const missing = r.status === 404 || /PGRST205|does not exist|Could not find/i.test(JSON.stringify(j));
+        add(list, missing ? 'bad' : 'ok', missing ? 'Database tables are missing' : 'Database tables are set up', missing ? ' Run supabase/schema.sql in the SQL Editor (step A2).' : '');
+      } catch (e) { add(list, 'warn', 'Could not check the database tables'); }
+      for (const [fn, part] of [['send-reminders', 'B'], ['email-inbox', 'C']]) {
+        const [state, text] = await probe(fn);
+        add(list, state, `Function ${fn} (part ${part}): ${text}`);
+      }
+    }
+
+    // Part B key
+    if (!CFG.vapidPublicKey) add(list, 'warn', 'Part B: vapidPublicKey is empty', ' Phone reminders stay off until you add it.');
+    else {
+      let okKey = false;
+      try { const b = atob(CFG.vapidPublicKey.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - CFG.vapidPublicKey.length % 4) % 4)); okKey = b.length === 65 && b.charCodeAt(0) === 4; } catch (e) {}
+      add(list, okKey ? 'ok' : 'bad', okKey ? 'Notification public key looks right' : 'Notification public key looks wrong', okKey ? '' : ' Copy the public key from this page again.');
+    }
+
+    // Part D
+    if (!CFG.googleClientId) add(list, 'warn', 'Part D: googleClientId is empty', ' Google Drive backup stays off until you add it.');
+    else add(list, /\.apps\.googleusercontent\.com$/.test(CFG.googleClientId) ? 'ok' : 'bad', /\.apps\.googleusercontent\.com$/.test(CFG.googleClientId) ? 'Google client ID looks right' : 'Google client ID looks wrong', /\.apps\.googleusercontent\.com$/.test(CFG.googleClientId) ? ` Make sure ${location.origin} is listed under Authorized JavaScript origins.` : ' It should end with .apps.googleusercontent.com');
+
+    if (!window.isSecureContext) add(list, 'warn', 'Open this page from your https:// GitHub Pages address', ' Some checks and the key maker need it.');
+  });
+})();
+</script>
+</body>
+</html>
