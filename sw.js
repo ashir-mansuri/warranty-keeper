@@ -1,6 +1,6 @@
 // Warranty Keeper service worker: lets the app open without internet and shows phone reminders.
 // Change VERSION whenever you upload a new index.html so phones pick up the update.
-const VERSION = 'wk-v7';
+const VERSION = 'wk-v8';
 const RUNTIME = 'wk-runtime';
 const SHELL = [
   './',
@@ -49,7 +49,12 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  if (req.mode === 'navigate') { event.respondWith(networkFirst(req, './index.html')); return; }
+  if (req.mode === 'navigate') {
+    // only the app itself is saved as the offline page; other pages (like setup.html) keep their own copy
+    const appPage = url.origin === self.location.origin && !/\.html$/.test(url.pathname) || /\/index\.html$/.test(url.pathname);
+    event.respondWith(appPage ? networkFirst(req, './index.html') : networkFirst(req));
+    return;
+  }
 
   if (url.origin === self.location.origin) {
     // config.js and the setup page change when you edit them, so always try the network first
@@ -88,7 +93,7 @@ self.addEventListener('notificationclick', event => {
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     for (const c of list) {
       if (c.url.startsWith(self.registration.scope) && 'focus' in c) {
-        return c.focus().then(w => (w && 'navigate' in w ? w.navigate(target) : w));
+        return c.focus().then(w => (w && 'navigate' in w ? w.navigate(target) : w)).catch(() => null);
       }
     }
     return self.clients.openWindow(target);

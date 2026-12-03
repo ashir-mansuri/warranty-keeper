@@ -74,6 +74,7 @@ Download a backup now and then. If you clear browser data or change phones witho
 | `supabase/functions/` | Two small server functions: morning reminders and the email inbox |
 | `google-apps-script/Code.gs` | The Gmail script that sends labelled bill emails to the app |
 | `SETUP-ONLINE.md` | Step-by-step guide for switching on the online features |
+| `LICENSE` | The MIT licence: the terms for using and sharing this code |
 
 ## How to publish it on GitHub Pages
 
@@ -83,8 +84,14 @@ Download a backup now and then. If you clear browser data or change phones witho
 4. After a minute or two your link appears at the top of the Pages screen.
 5. Paste the link at the top of this README and in the repository's **About** box.
 
-**When you update the app later:** in `sw.js`, change `const VERSION = 'wk-v7'` to a new name (for example `'wk-v8'`) and upload it with the new `index.html`. Installed copies then pick up the update the next time they open with internet.
+**When you update the app later:** in `sw.js`, change `const VERSION = 'wk-v8'` to a new name (for example `'wk-v9'`) and upload it with the new `index.html`. Installed copies then pick up the update the next time they open with internet.
 
 ## Built with
 
 Plain HTML, CSS and JavaScript. No frameworks, no build step, no tracking. Bill reading uses [Tesseract.js](https://github.com/naptha/tesseract.js) and barcode scanning uses [barcode-detector](https://github.com/Sec-ant/barcode-detector), both loaded only when you use them. Online features use [Supabase](https://supabase.com) and [PushForge](https://github.com/draphy/pushforge). The font is [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible), which was designed to be easy to read.
+
+## Licence
+
+Warranty Keeper is free and open source under the [MIT licence](LICENSE). You can use, copy, change and share it, including in your own projects, as long as you keep the copyright notice and licence text. It comes with no warranty.
+
+Copyright © 2026 Ashir Mansuri

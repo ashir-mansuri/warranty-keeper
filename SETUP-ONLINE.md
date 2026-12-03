@@ -78,8 +78,9 @@ Supabase's free email sender only delivers to the project owner, so sign-up emai
 1. Open your app and reload it. A **cloud button** appears at the top.
 2. Tap the cloud, enter your email and a password, and tap **Create account**.
 3. Under **Start a home**, enter a home name and your name, then tap **Start home**. The items on this device are copied into the home. Sample items stay only on your device.
-4. You'll see a **6-character join code**. Send it to your family together with your app address.
+4. You'll see a **join code** of 10 letters and numbers, like `ABCDE-FGH23`. Send it to your family together with your app address.
 5. Each family member opens the app on their phone, taps the cloud, taps **Create account** with their own email and password, then uses **Join a home** with the code.
+6. **When everyone has an account, close the door to strangers.** In Supabase, open **Authentication → Sign In / Providers**, switch off **Allow new users to sign up**, and click **Save**. Everyone who already has an account can still sign in. To add someone later, switch it on, let them create their account, then switch it off again.
 
 Everyone now sees the same items. Changes appear on the other phones within seconds when the app is open, and otherwise the next time they open it.
 
@@ -204,13 +205,15 @@ A **Warranty Keeper** folder appears in your Drive with `Warranty Keeper backup.
 - **Pausing:** Supabase pauses free projects after 7 days without activity. The morning reminder job (Part B) keeps it active. If it does pause, Supabase emails you; open the project and click **Restore**. Your data is kept.
 - **Forgot a password:** password reset emails don't work with the free email setup. On `setup.html`, use **Reset a family member's password** and run the SQL it makes in the SQL Editor.
 - **Remove someone from the home:** in Supabase, open **Table Editor → household_members** and delete their row. Then in the app, tap **New code**, so the old join code stops working.
-- **Updating the app later:** upload the new files, and in `sw.js` change `const VERSION = 'wk-v6'` to the next number. To update a function, open it in **Edge Functions**, paste the new code and deploy.
+- **Updating the app later:** upload the new files, and in `sw.js` change `const VERSION = 'wk-v8'` to the next number. If `supabase/schema.sql` changed, paste all of it into the **SQL Editor** again and click **Run** (it's safe to run again and keeps your data). To update a function, open it in **Edge Functions**, paste the new code and deploy.
 - **Leak check:** if you ever pasted the Supabase secret key or the private notification key anywhere public, delete that key in Supabase (**API Keys**) or make new notification keys (B1 to B3), and have everyone turn reminders off and on again.
 
 ## If something doesn't work
 
 | What you see | What to do |
 |---|---|
+| "Too many wrong codes" | Someone typed a wrong join code 10 times. Wait an hour, then type it again carefully (the dash and capital letters don't matter). |
+| "New accounts are switched off" | Switch on **Allow new users to sign up** (A6 step 6), create the account, then switch it off again. |
 | No cloud button in the app | `config.js` isn't uploaded or values are empty. Check it on GitHub, wait two minutes, reload. |
 | "The database isn't set up yet" | Run `supabase/schema.sql` again (A2). |
 | "Email confirmation" message when creating an account | Turn **Confirm email** off (A3), then sign in. |

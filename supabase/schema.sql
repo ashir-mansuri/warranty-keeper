@@ -66,6 +66,13 @@ create table if not exists public.inbox (
   unique (user_id, message_id)
 );
 
+-- wrong join codes, so nobody can guess their way into a home
+create table if not exists public.join_attempts (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  at timestamptz not null default now()
+);
+create index if not exists join_attempts_user_idx on public.join_attempts (user_id, at);
+
 -- used only by the server functions
 create table if not exists public.sent_reminders (
   key text primary key,
@@ -89,6 +96,26 @@ begin
 exception when others then
   return false;
 end $$;
+
+-- 10-character join codes without look-alike letters (no I, O, 0 or 1): about a million billion combinations
+create or replace function public.make_join_code()
+returns text language plpgsql volatile set search_path = public as $$
+declare
+  alphabet constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  b bytea := uuid_send(gen_random_uuid());
+  idx int[] := array[0, 1, 2, 3, 4, 5, 9, 10, 11, 12];
+  c text := '';
+  i int;
+begin
+  foreach i in array idx loop
+    c := c || substr(alphabet, (get_byte(b, i) % 32) + 1, 1);
+  end loop;
+  return c;
+end $$;
+
+alter table public.households alter column join_code set default public.make_join_code();
+-- older 6-character codes are replaced (people already in a home are not affected)
+update public.households set join_code = public.make_join_code() where length(join_code) < 10;
 
 create or replace function public.touch_item()
 returns trigger language plpgsql as $$
@@ -118,8 +145,16 @@ returns public.households language plpgsql security definer set search_path = pu
 declare h public.households;
 begin
   if auth.uid() is null then raise exception 'Please sign in first'; end if;
-  select * into h from public.households where join_code = upper(trim(p_code));
-  if not found then raise exception 'No home found with that code. Check it and try again.'; end if;
+  delete from public.join_attempts where at < now() - interval '1 day';
+  if (select count(*) from public.join_attempts where user_id = auth.uid() and at > now() - interval '1 hour') >= 10 then
+    raise exception 'Too many wrong codes. Wait an hour, then try again.';
+  end if;
+  select * into h from public.households where join_code = upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  if not found then
+    -- remember the wrong try (no error here, so the record is kept); the app shows the message
+    insert into public.join_attempts (user_id) values (auth.uid());
+    return null;
+  end if;
   insert into public.household_members (household_id, user_id, display_name)
     values (h.id, auth.uid(), nullif(trim(p_display), ''))
     on conflict (household_id, user_id) do update set display_name = coalesce(excluded.display_name, public.household_members.display_name);
@@ -134,7 +169,7 @@ begin
                  where household_id = p_household and user_id = auth.uid() and role = 'owner') then
     raise exception 'Only the person who started the home can change the code';
   end if;
-  c := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 6));
+  c := public.make_join_code();
   update public.households set join_code = c where id = p_household;
   return c;
 end $$;
@@ -161,6 +196,7 @@ alter table public.push_subscriptions enable row level security;
 alter table public.email_tokens enable row level security;
 alter table public.inbox enable row level security;
 alter table public.sent_reminders enable row level security;
+alter table public.join_attempts enable row level security;
 
 drop policy if exists "members read homes" on public.households;
 create policy "members read homes" on public.households for select to authenticated using (public.is_member(id));
@@ -199,7 +235,11 @@ grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete on public.households, public.household_members, public.items,
   public.push_subscriptions, public.email_tokens, public.inbox to authenticated;
 grant all on public.households, public.household_members, public.items, public.push_subscriptions,
-  public.email_tokens, public.inbox, public.sent_reminders to service_role;
+  public.email_tokens, public.inbox, public.sent_reminders, public.join_attempts to service_role;
+-- members may rename the home and change their own name, but not the join code or anyone's role
+revoke update on public.households, public.household_members from authenticated;
+grant update (name) on public.households to authenticated;
+grant update (display_name) on public.household_members to authenticated;
 grant execute on function public.is_member(uuid), public.is_member_path(text), public.create_household(text, text),
   public.join_household(text, text), public.new_join_code(uuid), public.email_token() to authenticated;
 
@@ -213,10 +253,12 @@ end $$;
 
 -- ---------- file storage ----------
 
-insert into storage.buckets (id, name, public, file_size_limit)
-  values ('bills', 'bills', false, 20971520) on conflict (id) do nothing;
-insert into storage.buckets (id, name, public, file_size_limit)
-  values ('inbox', 'inbox', false, 20971520) on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('bills', 'bills', false, 20971520, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'])
+  on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('inbox', 'inbox', false, 20971520, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'])
+  on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "home members read files" on storage.objects;
 create policy "home members read files" on storage.objects for select to authenticated

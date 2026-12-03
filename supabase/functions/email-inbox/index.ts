@@ -45,12 +45,16 @@ Deno.serve(async (req) => {
       for (let i = 0; i < list.length; i++) {
         const f = list[i];
         if (!f || typeof f.data !== 'string' || !ALLOWED.test(String(f.type))) continue;
-        const bytes = Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0));
-        if (bytes.length > 15_000_000) continue;
-        const safe = String(f.name ?? 'file').replace(/[^\w.\-]+/g, '_').slice(0, 80) || 'file';
-        const path = `${owner.user_id}/${crypto.randomUUID()}/${i}-${safe}`;
-        const { error } = await admin.storage.from('inbox').upload(path, bytes, { contentType: f.type, upsert: false });
-        if (!error) files.push({ name: String(f.name ?? 'file').slice(0, 120), type: f.type, path });
+        try {
+          const bytes = Uint8Array.from(atob(f.data), (c) => c.charCodeAt(0));
+          if (bytes.length > 15_000_000) continue;
+          const safe = String(f.name ?? 'file').replace(/[^\w.\-]+/g, '_').slice(0, 80) || 'file';
+          const path = `${owner.user_id}/${crypto.randomUUID()}/${i}-${safe}`;
+          const { error } = await admin.storage.from('inbox').upload(path, bytes, { contentType: f.type, upsert: false });
+          if (!error) files.push({ name: String(f.name ?? 'file').slice(0, 120), type: f.type, path });
+        } catch (_) {
+          // a damaged attachment is skipped; the email itself still arrives
+        }
       }
 
       const { error } = await admin.from('inbox').insert({

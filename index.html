@@ -27,7 +27,7 @@
 :root{
   color-scheme:light;
   --paper:#F5F6FA; --sheet:#FFFFFF; --hover:#FAFBFE;
-  --ink:#232A5C; --ink-2:#555C86; --ink-3:#686F94;
+  --ink:#232A5C; --ink-2:#555C86; --ink-3:#5E658B;
   --rule:#D8DBE9; --rule-2:#ECEEF5; --now:#EEF0FA;
   --btn-bg:#232A5C; --btn-fg:#FFFFFF; --btn-hover:#1A2049;
   --head-bg:rgba(245,246,250,.93);
@@ -43,7 +43,7 @@
 :root[data-theme="dark"]{
   color-scheme:dark;
   --paper:#111329; --sheet:#1A1D39; --hover:#1F2343;
-  --ink:#E6E8F6; --ink-2:#B4B9DA; --ink-3:#9298BE;
+  --ink:#E6E8F6; --ink-2:#B4B9DA; --ink-3:#A0A6C9;
   --rule:#30355F; --rule-2:#262A4D; --now:#232850;
   --btn-bg:#C8CEFF; --btn-fg:#111329; --btn-hover:#B3BBFF;
   --head-bg:rgba(17,19,41,.92);
@@ -58,7 +58,7 @@
   :root[data-theme="auto"]{
     color-scheme:dark;
     --paper:#111329; --sheet:#1A1D39; --hover:#1F2343;
-    --ink:#E6E8F6; --ink-2:#B4B9DA; --ink-3:#9298BE;
+    --ink:#E6E8F6; --ink-2:#B4B9DA; --ink-3:#A0A6C9;
     --rule:#30355F; --rule-2:#262A4D; --now:#232850;
     --btn-bg:#C8CEFF; --btn-fg:#111329; --btn-hover:#B3BBFF;
     --head-bg:rgba(17,19,41,.92);
@@ -339,7 +339,7 @@ dialog[open]{animation:rise .18s ease-out}
 .quote-row output{flex-basis:100%}
 .linklist{margin:10px 0 0;padding-left:20px}
 .linklist li{margin:4px 0}
-.linklist a{font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere}
+.linklist a{display:inline-block;padding:6px 0;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere}
 .item-photo{display:block;width:100%;max-height:230px;padding:0;border:0;border-radius:12px;overflow:hidden;margin:0 0 16px;cursor:zoom-in;background:var(--paper)}
 .item-photo img{width:100%;max-height:230px;object-fit:cover;display:block}
 .mates{margin:16px 0 0;font-size:15px;color:var(--ink-2)}
@@ -513,7 +513,7 @@ dialog[open]{animation:rise .18s ease-out}
     </button>
     <button class="btn primary" type="button" data-act="add">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      Add<span class="add-word">&nbsp;item</span>
+      <span>Add<span class="add-word"> item</span></span>
     </button>
   </div>
 </header>
@@ -726,8 +726,8 @@ dialog[open]{animation:rise .18s ease-out}
           </label>
           <label class="field">Category <select name="category"></select></label>
           <label class="field">Brand <input name="brand" maxlength="60" placeholder="For example: Samsung"></label>
-          <label class="field">Model <span class="with-btn"><input name="model" maxlength="60"><button class="btn quiet sm scan-btn" type="button" data-act="scan" data-target="model" aria-label="Scan the model barcode">Scan</button></span></label>
-          <label class="field">Serial number <span class="with-btn"><input name="serial" maxlength="60"><button class="btn quiet sm scan-btn" type="button" data-act="scan" data-target="serial" aria-label="Scan the serial number barcode">Scan</button></span></label>
+          <div class="field"><label for="fModel">Model</label><span class="with-btn"><input id="fModel" name="model" maxlength="60"><button class="btn quiet sm scan-btn" type="button" data-act="scan" data-target="model" aria-label="Scan the model barcode">Scan</button></span></div>
+          <div class="field"><label for="fSerial">Serial number</label><span class="with-btn"><input id="fSerial" name="serial" maxlength="60"><button class="btn quiet sm scan-btn" type="button" data-act="scan" data-target="serial" aria-label="Scan the serial number barcode">Scan</button></span></div>
           <label class="field">Bought on <span class="sr">(required)</span>
             <input name="purchaseDate" type="date" required>
           </label>
@@ -870,14 +870,14 @@ dialog[open]{animation:rise .18s ease-out}
     <button class="x" type="button" data-close aria-label="Close">&times;</button>
   </div>
   <div class="dlg-body">
-    <label class="field">Your question
+    <div class="field"><label for="askQ">Your question</label>
       <span class="with-btn" style="align-items:stretch">
         <textarea id="askQ" rows="2" maxlength="300" placeholder="For example: Is the fridge still under warranty?"></textarea>
         <button class="btn quiet" type="button" data-act="askVoice" id="askVoice" aria-label="Ask by voice" aria-pressed="false" hidden>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
         </button>
       </span>
-    </label>
+    </div>
     <div class="chips-q" id="askChips"></div>
     <div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-act="askSend">Ask</button></div>
     <div class="answer" id="askAnswer" aria-live="polite"></div>
@@ -1087,7 +1087,7 @@ const clampInt = (v, lo, hi) => { const n = parseInt(v, 10); return isNaN(n) ? n
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-const validISO = s => typeof s === 'string' && ISO_RE.test(s) && !isNaN(parseISO(s).getTime());
+const validISO = s => typeof s === 'string' && ISO_RE.test(s) && toISO(parseISO(s)) === s;   // rejects 30 Feb and similar
 const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -1797,6 +1797,7 @@ function openService(id, sid, preset = {}) {
   $('#serviceSub').textContent = it.name;
   $('#sDate').max = toISO(today());
   $('#sDate').value = s ? s.date : (preset.date || toISO(today()));
+  $('#sDate').max = toISO(today());
   $('#sWhat').value = s ? s.what : (preset.what || '');
   $('#sBy').value = s ? (s.by || '') : (preset.by || '');
   $('#sCost').value = s && s.cost != null ? s.cost : '';
@@ -1815,6 +1816,7 @@ $('#serviceForm').addEventListener('submit', async e => {
   const date = $('#sDate').value, what = $('#sWhat').value.trim();
   const costRaw = $('#sCost').value.trim();
   if (!validISO(date)) { $('#sError').textContent = 'Add the date of the visit.'; $('#sDate').focus(); return; }
+  if (date > toISO(today())) { $('#sError').textContent = "The visit date can't be in the future."; $('#sDate').focus(); return; }
   if (!what) { $('#sError').textContent = 'Add what was done.'; $('#sWhat').focus(); return; }
   const cost = costRaw === '' ? 0 : Number(costRaw);
   if (!isFinite(cost) || cost < 0) { $('#sError').textContent = 'Enter the cost as a number, or leave it empty.'; return; }
@@ -1853,10 +1855,15 @@ async function removeItem(id) {
   await store.del(id);
   if (typeof afterLocalChange === 'function') afterLocalChange([], [id]);
 }
+const saveFailText = e => e && (e.name === 'QuotaExceededError' || /quota|space/i.test(e.message || ''))
+  ? "This couldn't be saved because the browser is out of space. Remove a large PDF or photo, then try again."
+  : "This couldn't be saved. Try again.";
 async function saveItem(item) {
-  await putItem(item);
+  try { await putItem(item); }
+  catch (e) { toast(saveFailText(e)); if (e && typeof e === 'object') e.wkShown = true; throw e; }
   await load();
 }
+window.addEventListener('unhandledrejection', ev => { if (ev.reason && ev.reason.wkShown) ev.preventDefault(); });
 
 /* ================= add / edit form ================= */
 const form = $('#itemForm');
@@ -2074,12 +2081,14 @@ form.addEventListener('submit', async e => {
   const name = v('name'), pd = v('purchaseDate'), wn = clampInt(v('warrantyN'), 0, 600);
   if (!name) return formFail('Add the item name.', F('name'));
   if (!validISO(pd)) return formFail('Add the date you bought it.', F('purchaseDate'));
+  if (pd > toISO(today())) return formFail("The date you bought it can't be in the future. Check the year.", F('purchaseDate'));
   if (!(wn >= 1)) return formFail('Add how long the warranty lasts, at least 1.', F('warrantyN'));
   const priceRaw = v('price');
   const price = priceRaw === '' ? null : Number(priceRaw);
   if (price !== null && (!isFinite(price) || price < 0)) return formFail('Enter the price as a number, or leave it empty.', F('price'));
   const returnBy = v('returnBy');
   if (returnBy && !validISO(returnBy)) return formFail('Check the last day to return.', F('returnBy'));
+  if (returnBy && returnBy < pd) return formFail("The last day to return can't be before the date you bought it.", F('returnBy'));
 
   const parts = [];
   for (let i = 0; i < formParts.length; i++) {
@@ -2449,6 +2458,7 @@ function openComplaint(id, kid, preset = {}) {
   $('#kWith').value = c ? c.with || '' : (preset.with || '');
   $('#kDate').max = toISO(today());
   $('#kDate').value = c ? c.raisedOn : toISO(today());
+  $('#kDate').max = toISO(today());
   $('#kStatus').value = c ? c.status : 'raised';
   $('#kIssue').value = c ? c.issue || '' : (preset.issue || '');
   $('#kFollow').value = c ? c.followUp || '' : toISO(addDays(today(), 3));
@@ -2467,6 +2477,7 @@ $('#complaintForm').addEventListener('submit', async e => {
   if (!it) return;
   const date = $('#kDate').value, status = $('#kStatus').value, follow = $('#kFollow').value, note = $('#kNote').value.trim().slice(0, 300);
   if (!validISO(date)) { $('#kError').textContent = 'Add the date you raised the complaint.'; $('#kDate').focus(); return; }
+  if (date > toISO(today())) { $('#kError').textContent = "The date you raised it can't be in the future."; $('#kDate').focus(); return; }
   const old = kCtx.kid ? it.complaints.find(k => k.id === kCtx.kid) : null;
   const log = old ? (old.log || []).slice() : [];
   if (!old || old.status !== status || note) log.push({ date: toISO(today()), status, note });
@@ -2671,7 +2682,7 @@ function exportCSV() {
     'Service centre phone', 'Notes', 'Files saved', 'Manuals and documents', 'Links'];
   const cell = v => {
     let s = String(v ?? '');
-    if (/^[=@]/.test(s) || /^[+\-](?![\d\s().-]*$)/.test(s)) s = "'" + s;   // stop spreadsheet formulas
+    if (/^[=@\t\r]/.test(s) || /^[+\-](?![\d\s().-]*$)/.test(s)) s = "'" + s;   // stop spreadsheet formulas
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = items.map(info).sort(sorters.end).map(r => {
@@ -2722,7 +2733,17 @@ function printReport() {
 
 /* ================= calendar files (.ics) ================= */
 function icsEscape(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
-function icsFold(line) { const out = []; while (line.length > 72) { out.push(line.slice(0, 72)); line = ' ' + line.slice(72); } out.push(line); return out.join('\r\n'); }
+const utf8 = new TextEncoder();
+function icsFold(line) {
+  const out = []; let cur = '', bytes = 0;
+  for (const ch of line) {
+    const n = utf8.encode(ch).length;
+    if (bytes + n > 75) { out.push(cur); cur = ' '; bytes = 1; }
+    cur += ch; bytes += n;
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
 function makeICS({ uid, date, summary, desc, rrule }) {
   const d = x => toISO(x).replace(/-/g, '');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
@@ -2869,6 +2890,7 @@ function friendlyError(e) {
   if (/Invalid login credentials/i.test(m)) return 'That email and password don\'t match. Check them and try again.';
   if (/already registered|already been registered/i.test(m)) return 'An account with this email already exists. Sign in instead.';
   if (/Password should be at least/i.test(m)) return 'Use a password with at least 6 characters.';
+  if (/Signups not allowed|signup_disabled/i.test(m)) return 'New accounts are switched off for this app. Ask the person who set it up to switch them on for a moment (setup guide, part A6).';
   if (/Email not confirmed/i.test(m)) return 'This email is waiting for confirmation. In Supabase, turn off "Confirm email" (see the setup guide), then sign in again.';
   if (/does not exist|PGRST205|42P01/i.test(m)) return 'The database isn\'t set up yet. Run schema.sql in Supabase (step 2 of the setup guide).';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Could not reach the online service. Check your internet connection.';
@@ -3096,6 +3118,7 @@ async function signUp(email, password) {
   if (error) throw error;
   if (!data.session) throw new Error('Your account was made, but Supabase is asking for email confirmation. Turn off "Confirm email" in Supabase (see the setup guide), then sign in.');
 }
+const fmtCode = c => { c = String(c || ''); return c.length === 10 ? `${c.slice(0, 5)}-${c.slice(5)}` : c; };
 async function rpc(name, args) { const { data, error } = await online.sb.rpc(name, args); if (error) throw error; return data; }
 
 /* ----- phone notifications ----- */
@@ -3326,7 +3349,7 @@ function renderOnline() {
           <p class="form-error" id="oErr1" role="alert"></p>
           <div class="actions"><button class="btn primary" type="button" data-act="createHome">Start home</button></div></div>
         <div class="ocard"><h3>Join a home</h3><p>Use the 6-character code from the person who set it up.${n ? ` The ${pl(n, 'item')} on this device will be added to that home.` : ''}</p>
-          <div class="grid2"><label class="field">Join code <input id="oCode" maxlength="6" autocomplete="off" style="text-transform:uppercase"></label><label class="field">Your name <input id="oMe2" maxlength="40" autocomplete="given-name"></label></div>
+          <div class="grid2"><label class="field">Join code <input id="oCode" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-FGH23" style="text-transform:uppercase"></label><label class="field">Your name <input id="oMe2" maxlength="40" autocomplete="given-name"></label></div>
           <p class="form-error" id="oErr2" role="alert"></p>
           <div class="actions"><button class="btn primary" type="button" data-act="joinHome">Join home</button></div></div>`);
     } else {
@@ -3335,7 +3358,7 @@ function renderOnline() {
       out.push(`<div class="ocard"><h3>${esc(online.home.name)}</h3>
         <p class="ostatus"><span class="dot ${st[0]}"></span>${esc(st[1])}</p>
         <p style="margin:0">Join code for family:</p>
-        <div class="code-box"><code>${esc(online.home.join_code)}</code><button class="btn quiet sm" type="button" data-act="copyCode">Copy</button>${online.home.role === 'owner' ? '<button class="btn quiet sm" type="button" data-act="newCode">New code</button>' : ''}</div>
+        <div class="code-box"><code>${esc(fmtCode(online.home.join_code))}</code><button class="btn quiet sm" type="button" data-act="copyCode">Copy</button>${online.home.role === 'owner' ? '<button class="btn quiet sm" type="button" data-act="newCode">New code</button>' : ''}</div>
         <p style="margin:0">Members:</p>
         <ul class="members">${online.members.map(m => `<li>${esc(m.display_name || 'Someone')}${m.user_id === online.user.id ? ' (you)' : ''}${m.role === 'owner' ? ', owner' : ''}</li>`).join('')}</ul>
         <div class="actions"><button class="btn" type="button" data-act="syncNow">Sync now</button><button class="btn quiet" type="button" data-act="leaveHome">Leave this home</button><button class="btn quiet" type="button" data-act="signOut">Sign out</button></div>
@@ -3384,12 +3407,16 @@ async function onlineAction(act, t) {
     case 'signOut': await online.sb.auth.signOut(); toast('Signed out. Items stay on this device.'); break;
     case 'createHome': await busy(async () => { await rpc('create_household', { p_name: $('#oHome').value.trim(), p_display: $('#oMe1').value.trim() }); await onUserChanged(); toast('Home started'); }, err('#oErr1')); break;
     case 'joinHome': {
-      const code = $('#oCode').value.trim().toUpperCase();
-      if (code.length !== 6) { $('#oErr2').textContent = 'The join code has 6 characters.'; break; }
-      await busy(async () => { await rpc('join_household', { p_code: code, p_display: $('#oMe2').value.trim() }); await onUserChanged(); toast('Joined the home'); }, err('#oErr2'));
+      const code = $('#oCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 10 && code.length !== 6) { $('#oErr2').textContent = 'Check the join code. It has 10 letters and numbers, like ABCDE-FGH23.'; break; }
+      await busy(async () => {
+        const h = await rpc('join_household', { p_code: code, p_display: $('#oMe2').value.trim() });
+        if (!h || !h.id) throw new Error('No home found with that code. Check it and try again.');
+        await onUserChanged(); toast('Joined the home');
+      }, err('#oErr2'));
       break;
     }
-    case 'copyCode': toast((await copyText(online.home.join_code)) ? 'Join code copied' : online.home.join_code); break;
+    case 'copyCode': toast((await copyText(fmtCode(online.home.join_code))) ? 'Join code copied' : fmtCode(online.home.join_code)); break;
     case 'newCode': {
       if (!(await confirmBox({ title: 'Make a new join code?', body: 'The old code stops working. People already in the home stay in it.', ok: 'Make new code' }))) break;
       try { online.home.join_code = await rpc('new_join_code', { p_household: online.home.id }); renderOnline(); } catch (e) { toast(friendlyError(e)); }

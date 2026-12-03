@@ -83,6 +83,16 @@ function todayIn(tz: string) {
 
 // deno-lint-ignore no-explicit-any
 async function send(sub: { endpoint: string; keys: any }, payload: Record<string, unknown>) {
+  try {
+    return await sendOne(sub, payload);
+  } catch (e) {
+    // one broken device must not stop reminders for everyone else
+    console.error('Could not send to a device:', (e as Error)?.message ?? e);
+    return 0;
+  }
+}
+// deno-lint-ignore no-explicit-any
+async function sendOne(sub: { endpoint: string; keys: any }, payload: Record<string, unknown>) {
   const { endpoint, headers, body } = await buildPushHTTPRequest({
     privateJWK: JSON.parse(Deno.env.get('VAPID_PRIVATE_KEY') ?? '{}'),
     subscription: { endpoint: sub.endpoint, keys: sub.keys },
